@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>생일사전 · 내 생일 표제어</title>
+<meta name="description" content="생일 넣으면 나오는 내 사주 사전 카드">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Noto Sans KR",system-ui,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;background:#f6f1e7;color:#1d1d1f;min-height:100vh;min-height:100dvh}
+.wrap{max-width:430px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom))}
+.serif{font-family:"Gowun Batang",serif}
+.hd{display:flex;justify-content:space-between;align-items:baseline;font-family:"Gowun Batang",serif;font-size:14px;color:#6b645a;padding-bottom:10px;border-bottom:1.5px solid #1d1d1f}
+.hd b{color:#1d1d1f;font-size:17px}
+.red{color:#c8442b}
+h1{font-family:"Gowun Batang",serif;font-weight:700;font-size:30px;line-height:1.3;margin-top:30px;letter-spacing:-.5px}
+.sub{font-size:14px;color:#4a443c;margin-top:10px;line-height:1.6}
+.form{margin-top:24px;border-top:1px solid #cfc6b6;padding-top:18px}
+.lab{font-size:13px;color:#6b645a}
+.row{display:flex;gap:8px;margin-top:8px}
+.row label{flex:1;position:relative}.row label.y{flex:1.5}
+.row input{width:100%;height:56px;border:1.5px solid #1d1d1f;border-radius:6px;background:#fffdf8;font:700 22px "Gowun Batang",serif;color:#1d1d1f;text-align:center;padding-right:22px;outline:none}
+.row input:focus{border-color:#c8442b;box-shadow:0 0 0 3px rgba(200,68,43,.15)}
+.row input::placeholder{color:#bdb8c6;font-weight:400}
+.row i{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;color:#6b645a}
+.err{color:#c8442b;font-size:13px;margin-top:10px;min-height:18px}
+.btn{display:block;width:100%;height:54px;border:0;border-radius:6px;background:#c8442b;color:#fff;font:700 17px "Gowun Batang",serif;margin-top:6px;cursor:pointer}
+.btn:disabled{opacity:.5}
+.note{color:#6b645a;font-size:12px;text-align:center;margin-top:16px;line-height:1.5}
+/* 표제어 카드 */
+.card{margin-top:16px;background:#fffdf8;border:1.5px solid #1d1d1f;border-radius:4px;padding:20px 18px 16px;position:relative}
+.card:before{content:"";position:absolute;inset:4px;border:1px solid #cfc6b6;pointer-events:none}
+.no{font-size:12px;color:#6b645a;font-family:"Gowun Batang",serif}
+.word{font-family:"Gowun Batang",serif;font-weight:700;font-size:46px;letter-spacing:-1.5px;line-height:1.15;margin-top:4px}
+.word small{font-size:20px;color:#c8442b;letter-spacing:0;margin-left:6px;font-weight:400}
+.pron{font-size:13px;color:#6b645a;margin-top:2px;font-family:"Gowun Batang",serif}
+.pos{display:inline-block;font-size:12px;border:1.5px solid #c8442b;color:#c8442b;border-radius:5px;padding:0 6px;margin-right:6px;vertical-align:1px;font-weight:700}
+.def{margin-top:12px;font-size:16px;line-height:1.6;font-family:"Gowun Batang",serif}
+.def b{font-weight:700}
+.ul{margin-top:12px;border-top:1px solid #cfc6b6}
+.li{display:grid;grid-template-columns:22px 86px 1fr;align-items:baseline;padding:9px 0;border-bottom:1px solid #e3dccd;font-size:14px}
+.li .n{color:#c8442b;font-family:"Gowun Batang",serif;font-weight:700}
+.li .k{color:#6b645a;font-size:13px}
+.li .v{font-weight:500}
+.li .v b{font-weight:900;margin-right:4px}
+.ex{margin-top:10px;font-size:12.5px;color:#4a443c;font-family:"Gowun Batang",serif}
+.ex:before{content:"예) ";color:#c8442b}
+.share{text-align:center;margin-top:14px;font-size:14px;font-weight:700}
+.share span{display:block;font-weight:400;color:#6b645a;font-size:12px;margin-top:3px}
+.again{display:block;margin:12px auto 0;background:transparent;border:1.5px solid #1d1d1f;color:#1d1d1f;border-radius:99px;padding:8px 18px;font:500 13px "Noto Sans KR",sans-serif;cursor:pointer}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd"><b>생일사전</b><span>@saengil.sajeon</span></div>
+
+  <section id="ask">
+    <h1>내 생일은<br>사전에 <span class="red">뭐라고</span> 나와?</h1>
+    <p class="sub">생일을 넣으면 일주 이름, 띠, 태어난 달과<br>날짜의 오행을 사전 표제어처럼 정리해줘요</p>
+    <div class="form">
+      <div class="lab">생년월일 (양력)</div>
+      <div class="row">
+        <label class="y"><input id="y" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1999" autocomplete="off" aria-label="태어난 해"><i>년</i></label>
+        <label><input id="m" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="8" autocomplete="off" aria-label="태어난 월"><i>월</i></label>
+        <label><input id="d" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="7" autocomplete="off" aria-label="태어난 일"><i>일</i></label>
+      </div>
+      <div class="err" id="err"></div>
+      <button class="btn" id="go" disabled>사전에서 찾기</button>
+    </div>
+    <p class="note">생일은 이 화면 안에서만 계산하고 저장하지 않아요<br>태어난 시간은 빼고 봐요 · 재미로 보는 사주</p>
+  </section>
+
+  <section id="res" hidden>
+    <div class="card" id="card"></div>
+    <div class="share">캡처해서 스토리에 공유하기<span>공유할 때 @saengil.sajeon 태그</span></div>
+    <button class="again" id="again">다른 생일 찾기</button>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.7/lunar.js"></script>
+<script src="saju.js"></script>
+<script>
+(function () {
+  var S = window.Saju, $ = function (id) { return document.getElementById(id); };
+  var ins = [$("y"), $("m"), $("d")];
+  if (window.Solar) $("go").disabled = false; else $("err").textContent = "만세력을 불러오지 못했어요. 새로고침 해줘";
+  function oh(k) { return '<b style="color:' + S.OH_COLOR[k] + '">' + k + '</b>' + S.OH_WORD[k]; }
+
+  function render(p) {
+    var r = S.birthInfo(p.y, p.m, p.d), pair = S.dateOh(p.m, p.d);
+    $("card").innerHTML =
+      '<div class="no">' + p.y + '. ' + p.m + '. ' + p.d + '. 생</div>' +
+      '<div class="word">' + S.esc(r.ilju_ko) + '<small>' + r.day + '日柱</small></div>' +
+      '<div class="pron">[' + r.ilgan_ko + ' 일간 · ' + r.animal + '띠]</div>' +
+      '<div class="def"><span class="pos">명</span>' + S.ILGAN_TEXT[r.ilgan] + '</div>' +
+      '<div class="ul">' +
+        '<div class="li"><span class="n">①</span><span class="k">띠</span><span class="v">' + r.animal + '띠 <span style="color:#6b645a">(' + r.year + '년)</span></span></div>' +
+        '<div class="li"><span class="n">②</span><span class="k">태어난 달 ' + p.m + '월</span><span class="v">' + oh(pair[0]) + '</span></div>' +
+        '<div class="li"><span class="n">③</span><span class="k">날짜 수리 ' + (p.d % 10) + '</span><span class="v">' + oh(pair[1]) + '</span></div>' +
+        '<div class="li"><span class="n">④</span><span class="k">일간 성향</span><span class="v">' + oh(r.ilgan_oh) + '</span></div>' +
+      '</div>' +
+      '<div class="ex">' + p.m + '월 ' + p.d + '일생 = ' + (pair[0] === pair[1]
+        ? S.OH_WORD[pair[0]] + '이 두 겹인 사람'
+        : S.OH_WORD[pair[0]] + '과 ' + S.OH_WORD[pair[1]] + '을 같이 가진 사람') + '</div>';
+    $("ask").hidden = true; $("res").hidden = false; window.scrollTo(0, 0);
+  }
+  function go() {
+    var p = S.parseDate(ins[0].value, ins[1].value, ins[2].value);
+    if (p.err) { $("err").textContent = p.err; return; }
+    $("err").textContent = ""; render(p);
+  }
+  S.wireInputs(ins, go);
+  $("go").addEventListener("click", go);
+  $("again").addEventListener("click", function () { $("res").hidden = true; $("ask").hidden = false; ins[0].focus(); });
+  window.__render = function (y, m, d) { ins[0].value = y; ins[1].value = m; ins[2].value = d; go(); };
+})();
+</script>
+</body>
+</html>

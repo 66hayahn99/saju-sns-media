@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>기운통장 · 내 기운 잔고</title>
+<meta name="description" content="생일 넣으면 나오는 내 오행 잔고 카드">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Noto Sans KR",system-ui,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;color:#14251f;min-height:100vh;min-height:100dvh;
+  background:radial-gradient(120% 60% at 50% 0%,#1d7a63 0%,#0f5c4a 45%,#0a3f33 100%) fixed #0f5c4a}
+.wrap{max-width:430px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:10px;color:#fff}
+.ic{width:34px;height:34px;border-radius:10px;background:#fff;color:#0f5c4a;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;letter-spacing:-.5px}
+.top b{font-size:17px}.top span{margin-left:auto;font-size:12px;opacity:.7}
+h1{color:#fff;font-size:26px;font-weight:900;line-height:1.3;margin-top:28px;letter-spacing:-.5px}
+.sub{color:#fff;opacity:.8;font-size:14px;margin-top:8px;line-height:1.5}
+.form{background:#fff;border-radius:22px;padding:20px 18px;margin-top:22px}
+.lab{font-size:13px;color:#5b6b66;font-weight:500}
+.row{display:flex;gap:8px;margin-top:8px}
+.row label{flex:1;position:relative}
+.row label.y{flex:1.5}
+.row input{width:100%;height:56px;border:2px solid #d5e6e0;border-radius:14px;background:#e9f3f0;font:700 22px "Noto Sans KR",sans-serif;color:#14251f;text-align:center;padding-right:22px;outline:none}
+.row input:focus{border-color:#0f5c4a;background:#fff}
+.row input::placeholder{color:#bdb8c6;font-weight:400}
+.row i{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;color:#5b6b66}
+.err{color:#e2563a;font-size:13px;margin-top:10px;min-height:18px}
+.btn{display:block;width:100%;height:54px;border:0;border-radius:14px;background:#0f5c4a;color:#fff;font:700 17px "Noto Sans KR",sans-serif;margin-top:6px;cursor:pointer}
+.btn:disabled{opacity:.5}
+.note{color:#fff;opacity:.6;font-size:12px;text-align:center;margin-top:14px;line-height:1.5}
+/* 결과 카드 */
+.card{background:#fff;border-radius:24px;padding:18px 18px 16px;margin-top:14px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.ch{display:flex;align-items:baseline;justify-content:space-between}
+.ch b{font-size:15px}.ch span{font-size:12px;color:#5b6b66}
+.total{margin-top:8px;font-size:12px;color:#5b6b66}
+.total strong{display:block;font-size:30px;color:#0f5c4a;font-weight:900;letter-spacing:-1px;line-height:1.2}
+.bars{margin-top:12px;display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:96px 1fr 52px;align-items:center;gap:8px;font-size:13px}
+.bar .nm b{font-weight:900;margin-right:4px}
+.bar .tr{height:12px;border-radius:99px;background:#e9f3f0;overflow:hidden}
+.bar .fl{height:100%;border-radius:99px}
+.bar .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.bar.zero .v{color:#e2563a}
+.bar.zero .nm{color:#e2563a}
+.memo{margin-top:14px;border-top:1px dashed #cfe0da;padding-top:12px;display:grid;gap:9px}
+.m{font-size:13.5px;line-height:1.5}
+.m em{font-style:normal;font-size:11px;font-weight:700;color:#fff;padding:2px 8px;border-radius:99px;margin-right:6px;vertical-align:1px}
+.m.habit{background:#e9f3f0;border-radius:12px;padding:10px 12px}
+.m.habit em{background:#0f5c4a}
+.share{color:#fff;text-align:center;margin-top:14px;font-size:14px;font-weight:700}
+.share span{display:block;font-weight:400;opacity:.7;font-size:12px;margin-top:3px}
+.again{display:block;margin:12px auto 0;background:transparent;border:1.5px solid rgba(255,255,255,.5);color:#fff;border-radius:99px;padding:8px 18px;font:500 13px "Noto Sans KR",sans-serif;cursor:pointer}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="ic">기운</div><b>기운통장</b><span>내 기운 잔고 조회</span></div>
+
+  <section id="ask">
+    <h1>내 기운 잔고,<br>생일로 조회하기</h1>
+    <p class="sub">태어난 해·달·날의 오행을 세어서<br>다섯 가지 기운 잔고로 보여줘요</p>
+    <div class="form">
+      <div class="lab">생년월일 (양력)</div>
+      <div class="row">
+        <label class="y"><input id="y" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1999" autocomplete="off" aria-label="태어난 해"><i>년</i></label>
+        <label><input id="m" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="8" autocomplete="off" aria-label="태어난 월"><i>월</i></label>
+        <label><input id="d" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="7" autocomplete="off" aria-label="태어난 일"><i>일</i></label>
+      </div>
+      <div class="err" id="err"></div>
+      <button class="btn" id="go" disabled>잔고 조회</button>
+    </div>
+    <p class="note">생일은 이 화면 안에서만 계산하고 저장하지 않아요<br>태어난 시간은 빼고 봐요 · 재미로 보는 사주</p>
+  </section>
+
+  <section id="res" hidden>
+    <div class="card" id="card"></div>
+    <div class="share">캡처해서 스토리에 공유하기<span>공유할 때 @giuntongjang 태그</span></div>
+    <button class="again" id="again">다른 생일 조회</button>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.7/lunar.js"></script>
+<script src="saju.js"></script>
+<script>
+(function () {
+  var S = window.Saju, $ = function (id) { return document.getElementById(id); };
+  var ins = [$("y"), $("m"), $("d")];
+  if (window.Solar) $("go").disabled = false; else $("err").textContent = "만세력을 불러오지 못했어요. 새로고침 해줘";
+
+  function render(p) {
+    var r = S.birthInfo(p.y, p.m, p.d), c = r.oh_count, total = 0;
+    var low = r.lacking.length ? r.lacking[0] : S.OH.reduce(function (a, k) { return c[k] < c[a] ? k : a; }, S.OH[0]);
+    var bars = S.OH.map(function (k) {
+      var v = c[k] * 20; total += v;
+      return '<div class="bar' + (v ? '' : ' zero') + '"><div class="nm"><b style="color:' + (v ? S.OH_COLOR[k] : '') + '">' + k + '</b>' + S.OH_WORD[k] + '</div>' +
+        '<div class="tr"><div class="fl" style="width:' + Math.min(v, 100) + '%;background:' + S.OH_COLOR[k] + '"></div></div>' +
+        '<div class="v">' + (v ? v : '잔고 0') + '</div></div>';
+    }).join("");
+    var lowLabel = r.lacking.length ? "잔고 0" : "제일 적은 기운";
+    $("card").innerHTML =
+      '<div class="ch"><b>' + p.y + '. ' + p.m + '. ' + p.d + '. 생 잔고</b><span>' + S.esc(r.ilju_ko) + ' · ' + r.animal + '띠</span></div>' +
+      '<div class="total">총 기운 잔고<strong>' + total + '</strong></div>' +
+      '<div class="bars">' + bars + '</div>' +
+      '<div class="memo">' +
+        '<div class="m"><em style="background:' + S.OH_COLOR[r.strongest] + '">가장 많은 ' + r.strongest + '</em>' + S.OH_TEXT[r.strongest].many + '</div>' +
+        '<div class="m"><em style="background:#e2563a">' + lowLabel + ' ' + low + '</em>' + S.OH_TEXT[low].few + '</div>' +
+        '<div class="m habit"><em>' + low + ' 채우는 습관</em>' + S.OH_TEXT[low].habit + '</div>' +
+      '</div>';
+    $("ask").hidden = true; $("res").hidden = false; window.scrollTo(0, 0);
+  }
+  function go() {
+    var p = S.parseDate(ins[0].value, ins[1].value, ins[2].value);
+    if (p.err) { $("err").textContent = p.err; return; }
+    $("err").textContent = ""; render(p);
+  }
+  S.wireInputs(ins, go);
+  $("go").addEventListener("click", go);
+  $("again").addEventListener("click", function () { $("res").hidden = true; $("ask").hidden = false; ins[0].focus(); });
+  window.__render = function (y, m, d) { ins[0].value = y; ins[1].value = m; ins[2].value = d; go(); };
+})();
+</script>
+</body>
+</html>
