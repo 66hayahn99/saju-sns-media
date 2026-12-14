@@ -49,6 +49,12 @@ h1{font-family:"Gowun Batang",serif;font-weight:700;font-size:30px;line-height:1
 .li .v b{font-weight:900;margin-right:4px}
 .ex{margin-top:10px;font-size:12.5px;color:#4a443c;font-family:"Gowun Batang",serif}
 .ex:before{content:"예) ";color:#c8442b}
+.y27{margin-top:12px;border:1.5px solid #c8442b;border-radius:4px;padding:10px 12px;background:#fff7f2}
+.y27 .t{font-size:12px;color:#c8442b;font-weight:700;font-family:"Gowun Batang",serif}
+.y27 .l{font-size:16px;font-weight:700;margin-top:2px;line-height:1.45;color:#2a2520}
+.y27 .t2{margin-top:8px}
+.y27 .n{font-size:12px;color:#4a443c;margin-top:8px;border-top:1px dashed #cfc6b6;padding-top:7px}
+.save{display:block;width:100%;height:50px;border:0;border-radius:6px;background:#2a2520;color:#fff;font:700 16px "Gowun Batang",serif;margin-top:12px;cursor:pointer}
 .share{text-align:center;margin-top:14px;font-size:14px;font-weight:700}
 .share span{display:block;font-weight:400;color:#6b645a;font-size:12px;margin-top:3px}
 .again{display:block;margin:12px auto 0;background:transparent;border:1.5px solid #1d1d1f;color:#1d1d1f;border-radius:99px;padding:8px 18px;font:500 13px "Noto Sans KR",sans-serif;cursor:pointer}
@@ -77,7 +83,8 @@ h1{font-family:"Gowun Batang",serif;font-weight:700;font-size:30px;line-height:1
 
   <section id="res" hidden>
     <div class="card" id="card"></div>
-    <div class="share">캡처해서 스토리에 공유하기<span>공유할 때 @saengil.sajeon 태그</span></div>
+    <button class="save" id="save" type="button">이미지로 저장</button>
+    <div class="share">저장해서 스토리에 공유하기<span>공유할 때 @saengil.sajeon 태그</span></div>
     <button class="again" id="again">다른 생일 찾기</button>
   </section>
 </div>
@@ -91,8 +98,27 @@ h1{font-family:"Gowun Batang",serif;font-weight:700;font-size:30px;line-height:1
   if (window.Solar) $("go").disabled = false; else $("err").textContent = "만세력을 불러오지 못했어요. 새로고침 해줘";
   function oh(k) { return '<b style="color:' + S.OH_COLOR[k] + '">' + k + '</b>' + S.OH_WORD[k]; }
 
+  var last = null;
+  function y27html(s, p) {
+    return '<div class="y27"><div class="t">2027 정미년 · ' + s.animal + '띠</div><div class="l">' + s.animalLine + '</div>' +
+      '<div class="t t2">2027 정미년 · ' + p.m + '월생</div><div class="l">' + s.monthLine + '</div>' +
+      (s.animalDiffers ? '<div class="n">' + p.y + '년은 ' + s.calAnimal + '띠 해지만 입춘 전에 태어나서 사주로는 ' + s.animal + '띠</div>' : '') + '</div>';
+  }
+  function save() {
+    if (!last) return;
+    var p = last.p, r = last.r, s = last.s, serif = '"Gowun Batang", serif';
+    S.saveCard({ bg: "#f6f1e7", fg: "#2a2520", sub: "#6b645a", handle: "@saengil.sajeon", blocks: [
+      { text: "생일사전 · 2027 표제어", size: 38, color: "#c8442b", font: serif },
+      { text: p.y + ". " + p.m + ". " + p.d + ". 생", size: 46, gap: 26, font: serif },
+      { text: r.ilju_ko + " · " + r.animal + "띠", size: 88, weight: 700, gap: 10, font: serif },
+      { text: "2027 정미년", size: 40, color: "#c8442b", gap: 70 },
+      { text: s.animal + "띠 : " + s.animalLine, size: 64, weight: 900, gap: 14 },
+      { text: p.m + "월생 : " + s.monthLine, size: 52, gap: 34 }
+    ].concat(s.animalDiffers ? [{ text: "입춘 전에 태어나서 사주로는 " + s.animal + "띠", size: 34, gap: 40, color: "#6b645a" }] : []) },
+      "saengil_2027_" + p.y + p.m + p.d + ".png");
+  }
   function render(p) {
-    var r = S.birthInfo(p.y, p.m, p.d), pair = S.dateOh(p.m, p.d);
+    var r = S.birthInfo(p.y, p.m, p.d), pair = S.dateOh(p.m, p.d), s27 = S.season2027(p, r);
     $("card").innerHTML =
       '<div class="no">' + p.y + '. ' + p.m + '. ' + p.d + '. 생</div>' +
       '<div class="word">' + S.esc(r.ilju_ko) + '<small>' + r.day + '日柱</small></div>' +
@@ -106,7 +132,8 @@ h1{font-family:"Gowun Batang",serif;font-weight:700;font-size:30px;line-height:1
       '</div>' +
       '<div class="ex">' + p.m + '월 ' + p.d + '일생 = ' + (pair[0] === pair[1]
         ? S.OH_WORD[pair[0]] + '이 두 겹인 사람'
-        : S.OH_WORD[pair[0]] + '과 ' + S.OH_WORD[pair[1]] + '을 같이 가진 사람') + '</div>';
+        : S.OH_WORD[pair[0]] + '과 ' + S.OH_WORD[pair[1]] + '을 같이 가진 사람') + '</div>' + y27html(s27, p);
+    last = { p: p, r: r, s: s27 };
     $("ask").hidden = true; $("res").hidden = false; window.scrollTo(0, 0);
   }
   function go() {
@@ -117,7 +144,11 @@ h1{font-family:"Gowun Batang",serif;font-weight:700;font-size:30px;line-height:1
   S.wireInputs(ins, go);
   $("go").addEventListener("click", go);
   $("again").addEventListener("click", function () { $("res").hidden = true; $("ask").hidden = false; ins[0].focus(); });
+  $("save").addEventListener("click", save);
   window.__render = function (y, m, d) { ins[0].value = y; ins[1].value = m; ins[2].value = d; go(); };
+  var q = S.queryDate();
+  if (q && !q.err) { ins[0].value = q.y; ins[1].value = q.m; ins[2].value = q.d; if (window.Solar) go(); }
+  else if (q && q.err) $("err").textContent = q.err;
 })();
 </script>
 </body>

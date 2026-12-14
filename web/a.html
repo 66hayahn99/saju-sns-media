@@ -51,6 +51,12 @@ h1{color:#fff;font-size:26px;font-weight:900;line-height:1.3;margin-top:28px;let
 .m em{font-style:normal;font-size:11px;font-weight:700;color:#fff;padding:2px 8px;border-radius:99px;margin-right:6px;vertical-align:1px}
 .m.habit{background:#e9f3f0;border-radius:12px;padding:10px 12px}
 .m.habit em{background:#0f5c4a}
+.y27{margin-top:12px;background:#0f5c4a;color:#fff;border-radius:14px;padding:12px 14px}
+.y27 .t{font-size:11.5px;opacity:.75;font-weight:700}
+.y27 .l{font-size:16px;font-weight:900;margin-top:2px;line-height:1.4}
+.y27 .t2{margin-top:9px}
+.y27 .n{font-size:11.5px;opacity:.8;margin-top:8px;border-top:1px dashed rgba(255,255,255,.3);padding-top:7px}
+.save{display:block;width:100%;height:50px;border:0;border-radius:14px;background:#f8f1dc;color:#0f5c4a;font:900 16px "Noto Sans KR",sans-serif;margin-top:12px;cursor:pointer}
 .share{color:#fff;text-align:center;margin-top:14px;font-size:14px;font-weight:700}
 .share span{display:block;font-weight:400;opacity:.7;font-size:12px;margin-top:3px}
 .again{display:block;margin:12px auto 0;background:transparent;border:1.5px solid rgba(255,255,255,.5);color:#fff;border-radius:99px;padding:8px 18px;font:500 13px "Noto Sans KR",sans-serif;cursor:pointer}
@@ -79,7 +85,8 @@ h1{color:#fff;font-size:26px;font-weight:900;line-height:1.3;margin-top:28px;let
 
   <section id="res" hidden>
     <div class="card" id="card"></div>
-    <div class="share">캡처해서 스토리에 공유하기<span>공유할 때 @giuntongjang 태그</span></div>
+    <button class="save" id="save" type="button">이미지로 저장</button>
+    <div class="share">저장해서 스토리에 공유하기<span>공유할 때 @giuntongjang 태그</span></div>
     <button class="again" id="again">다른 생일 조회</button>
   </section>
 </div>
@@ -92,8 +99,26 @@ h1{color:#fff;font-size:26px;font-weight:900;line-height:1.3;margin-top:28px;let
   var ins = [$("y"), $("m"), $("d")];
   if (window.Solar) $("go").disabled = false; else $("err").textContent = "만세력을 불러오지 못했어요. 새로고침 해줘";
 
+  var last = null;
+  function y27html(s, p) {
+    return '<div class="y27"><div class="t">2027 정미년 · ' + s.animal + '띠</div><div class="l">' + s.animalLine + '</div>' +
+      '<div class="t t2">2027 정미년 · ' + p.m + '월생</div><div class="l">' + s.monthLine + '</div>' +
+      (s.animalDiffers ? '<div class="n">' + p.y + '년은 ' + s.calAnimal + '띠 해지만 입춘 전에 태어나서 사주로는 ' + s.animal + '띠</div>' : '') + '</div>';
+  }
+  function save() {
+    if (!last) return;
+    var p = last.p, r = last.r, s = last.s;
+    S.saveCard({ bg: "#0f5c4a", fg: "#ffffff", sub: "#bfe3d6", handle: "@giuntongjang", blocks: [
+      { text: "기운통장 · 2027 잔고 조회", size: 38, color: "#bfe3d6" },
+      { text: p.y + ". " + p.m + ". " + p.d + ". 생 · " + r.animal + "띠", size: 46, gap: 26 },
+      { text: "2027 정미년", size: 40, color: "#f8f1dc", gap: 80 },
+      { text: s.animal + "띠 = " + s.animalLine, size: 76, weight: 900, gap: 14 },
+      { text: p.m + "월생 = " + s.monthLine, size: 54, gap: 40, color: "#f8f1dc" },
+      { text: "가장 많은 기운 : " + S.OH_WORD[r.strongest] + " · " + last.lowLabel + " : " + S.OH_WORD[last.low], size: 34, gap: 70, color: "#bfe3d6" }
+    ] }, "giuntongjang_2027_" + p.y + p.m + p.d + ".png");
+  }
   function render(p) {
-    var r = S.birthInfo(p.y, p.m, p.d), c = r.oh_count, total = 0;
+    var r = S.birthInfo(p.y, p.m, p.d), c = r.oh_count, total = 0, s27 = S.season2027(p, r);
     var low = r.lacking.length ? r.lacking[0] : S.OH.reduce(function (a, k) { return c[k] < c[a] ? k : a; }, S.OH[0]);
     var bars = S.OH.map(function (k) {
       var v = c[k] * 20; total += v;
@@ -110,7 +135,8 @@ h1{color:#fff;font-size:26px;font-weight:900;line-height:1.3;margin-top:28px;let
         '<div class="m"><em style="background:' + S.OH_COLOR[r.strongest] + '">가장 많은 ' + r.strongest + '</em>' + S.OH_TEXT[r.strongest].many + '</div>' +
         '<div class="m"><em style="background:#e2563a">' + lowLabel + ' ' + low + '</em>' + S.OH_TEXT[low].few + '</div>' +
         '<div class="m habit"><em>' + low + ' 채우는 습관</em>' + S.OH_TEXT[low].habit + '</div>' +
-      '</div>';
+      '</div>' + y27html(s27, p);
+    last = { p: p, r: r, s: s27, low: low, lowLabel: lowLabel };
     $("ask").hidden = true; $("res").hidden = false; window.scrollTo(0, 0);
   }
   function go() {
@@ -121,7 +147,11 @@ h1{color:#fff;font-size:26px;font-weight:900;line-height:1.3;margin-top:28px;let
   S.wireInputs(ins, go);
   $("go").addEventListener("click", go);
   $("again").addEventListener("click", function () { $("res").hidden = true; $("ask").hidden = false; ins[0].focus(); });
+  $("save").addEventListener("click", save);
   window.__render = function (y, m, d) { ins[0].value = y; ins[1].value = m; ins[2].value = d; go(); };
+  var q = S.queryDate();
+  if (q && !q.err) { ins[0].value = q.y; ins[1].value = q.m; ins[2].value = q.d; if (window.Solar) go(); }
+  else if (q && q.err) $("err").textContent = q.err;
 })();
 </script>
 </body>
