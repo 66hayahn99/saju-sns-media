@@ -67,7 +67,7 @@ h1{font-family:"Gowun Batang",serif;font-weight:700;font-size:30px;line-height:1
 
   <section id="ask">
     <h1>내 생일은<br>사전에 <span class="red">뭐라고</span> 나와?</h1>
-    <p class="sub">생일을 넣으면 일주 이름, 띠, 태어난 달과<br>날짜의 오행을 사전 표제어처럼 정리해줘요</p>
+    <p class="sub">생일을 넣으면 일주 이름, 띠, 태어난 달의 오행과<br>2027 한 줄을 사전 표제어처럼 정리해줘요</p>
     <div class="form">
       <div class="lab">생년월일 (양력)</div>
       <div class="row">
@@ -118,7 +118,7 @@ h1{font-family:"Gowun Batang",serif;font-weight:700;font-size:30px;line-height:1
       "saengil_2027_" + p.y + p.m + p.d + ".png");
   }
   function render(p) {
-    var r = S.birthInfo(p.y, p.m, p.d), pair = S.dateOh(p.m, p.d), s27 = S.season2027(p, r);
+    var r = S.birthInfo(p.y, p.m, p.d), mo = S.monthOh(p.m), s27 = S.season2027(p, r);
     $("card").innerHTML =
       '<div class="no">' + p.y + '. ' + p.m + '. ' + p.d + '. 생</div>' +
       '<div class="word">' + S.esc(r.ilju_ko) + '<small>' + r.day + '日柱</small></div>' +
@@ -126,13 +126,12 @@ h1{font-family:"Gowun Batang",serif;font-weight:700;font-size:30px;line-height:1
       '<div class="def"><span class="pos">명</span>' + S.ILGAN_TEXT[r.ilgan] + '</div>' +
       '<div class="ul">' +
         '<div class="li"><span class="n">①</span><span class="k">띠</span><span class="v">' + r.animal + '띠 <span style="color:#6b645a">(' + r.year + '년)</span></span></div>' +
-        '<div class="li"><span class="n">②</span><span class="k">태어난 달 ' + p.m + '월</span><span class="v">' + oh(pair[0]) + '</span></div>' +
-        '<div class="li"><span class="n">③</span><span class="k">날짜 수리 ' + (p.d % 10) + '</span><span class="v">' + oh(pair[1]) + '</span></div>' +
-        '<div class="li"><span class="n">④</span><span class="k">일간 성향</span><span class="v">' + oh(r.ilgan_oh) + '</span></div>' +
+        '<div class="li"><span class="n">②</span><span class="k">태어난 달 ' + p.m + '월</span><span class="v">' + oh(mo) + '</span></div>' +
+        '<div class="li"><span class="n">③</span><span class="k">일간 성향</span><span class="v">' + oh(r.ilgan_oh) + '</span></div>' +
       '</div>' +
-      '<div class="ex">' + p.m + '월 ' + p.d + '일생 = ' + (pair[0] === pair[1]
-        ? S.OH_WORD[pair[0]] + '이 두 겹인 사람'
-        : S.OH_WORD[pair[0]] + '과 ' + S.OH_WORD[pair[1]] + '을 같이 가진 사람') + '</div>' + y27html(s27, p);
+      '<div class="ex">' + p.m + '월 ' + p.d + '일생 = ' + (mo === r.ilgan_oh
+        ? S.OH_WORD[mo] + '이 두 겹인 사람 (태어난 달 · 일간)'
+        : S.OH_WORD[mo] + '의 달에 태어난 ' + S.OH_WORD[r.ilgan_oh] + ' 타입') + '</div>' + y27html(s27, p);
     last = { p: p, r: r, s: s27 };
     $("ask").hidden = true; $("res").hidden = false; window.scrollTo(0, 0);
   }
